@@ -1,4 +1,5 @@
-// String manipulation functions
+// String manipulation functions - Project 1
+// comando para compilar: clang++ -O3 -std=c++17 -march=native main.cpp -o p && ./p
 #include <iostream>
 #include <string>
 #include <algorithm>
@@ -6,8 +7,10 @@
 #include <sstream>
 #include <vector>
 #include <unordered_set>
+#include <chrono>
 
-// ======= Función para quitar acentos =======
+// ======= Procesamiento del texto =======
+
 std::string quitarAcentos(const std::string& texto) {
     std::string normalizado;
     normalizado.reserve(texto.size());
@@ -40,7 +43,6 @@ std::string quitarAcentos(const std::string& texto) {
     return normalizado;
 }
 
-// ======= Procesamiento del texto =======
 std::vector<std::string> processText(const std::string& file) {
     const size_t BLOQUE_SIZE = 50000;
     std::ifstream infile(file);
@@ -187,21 +189,41 @@ std::string lcsubseqBloques(const std::vector<std::string>& bloques1,
 int main() {
     std::string Farewell = "FarewellLove.txt"; 
     std::string Desire = "TheDesireOfLife.txt";
+    int sizeFarewell = 0;
+    int sizeDesire = 0;
 
     std::vector<std::string> bloques1 = processText(Farewell);
     std::vector<std::string> bloques2 = processText(Desire);
 
-    std::cout << "Bloques en libro 1: " << bloques1.size() << std::endl;
-    std::cout << "Bloques en libro 2: " << bloques2.size() << std::endl;
 
+    for (size_t i = 0; i < bloques1.size(); i++) {
+        sizeFarewell += bloques1[i].size();
+    }
+
+    for (size_t i = 0; i < bloques2.size(); i++) {
+        sizeDesire += bloques2[i].size();
+    }
+
+    auto start = std::chrono::high_resolution_clock::now();
     std::string resultado = lcsubstrBloques(bloques1, bloques2);
+    auto end = std::chrono::high_resolution_clock::now();
+    std::chrono::duration<double> elapsed = end - start;
 
-    std::cout << "\nCoincidencia más larga encontrada:\n" << resultado << std::endl;
+    std::cout << "\nLCSubstr encontrado:\n" << resultado << std::endl;
     std::cout << "Longitud: " << resultado.size() << std::endl;
+    std::cout << "Porcentaje de similitud: " << (static_cast<double>(resultado.size()) / std::min(sizeFarewell, sizeDesire) * 100) << "%" << std::endl;
+    std::cout << "Tiempo de ejecución: " << elapsed.count() << " segundos" << std::endl;
 
+    start = std::chrono::high_resolution_clock::now();
     std::string resultadoLCS = lcsubseqBloques(bloques1, bloques2);
-    std::cout << "\nSubsecuencia común más larga encontrada:\n" << resultadoLCS << std::endl;
+    end = std::chrono::high_resolution_clock::now();
+    elapsed = end - start;
+
+
+    std::cout << "\nLCSubseq encontrada:\n" << resultadoLCS.substr(0, 100) << "..." << std::endl;
     std::cout << "Longitud: " << resultadoLCS.size() << std::endl;
+    std::cout << "Porcentaje de similitud: " << (static_cast<double>(resultadoLCS.size()) / std::min(sizeFarewell, sizeDesire) * 100) << "%" << std::endl;
+    std::cout << "Tiempo de ejecución: " << elapsed.count() << " segundos" << std::endl;
 
     return 0;
 }
