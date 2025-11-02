@@ -1,5 +1,5 @@
 // String manipulation functions - Project 1
-// comando para compilar: clang++ -O3 -std=c++17 -march=native main.cpp -o p && ./p
+// comando para compilar: clang++ -O3 -std=c++17 -march=native project1.cpp -o p && ./p
 #include <iostream>
 #include <string>
 #include <algorithm>
@@ -9,8 +9,16 @@
 #include <unordered_set>
 #include <chrono>
 
-// ======= Procesamiento del texto =======
+std::string obtenerBloqueExtendido(const std::vector<std::string>& bloques, int i, int k) {
+    std::string resultado = bloques[i];
+    if (i > 0)
+        resultado = bloques[i - 1].substr(bloques[i - 1].size() - std::min((size_t)k, bloques[i - 1].size())) + resultado;
+    if (i < bloques.size() - 1)
+        resultado += bloques[i + 1].substr(0, std::min((size_t)k, bloques[i + 1].size()));
+    return resultado;
+}
 
+// Procesamiento del texto
 std::string quitarAcentos(const std::string& texto) {
     std::string normalizado;
     normalizado.reserve(texto.size());
@@ -89,7 +97,7 @@ std::vector<std::string> processText(const std::string& file) {
     return bloques;
 }
 
-// ======= Longest Common Substring =======
+// Longest Common Substring
 std::string lcsubstr(const std::string& s1, const std::string& s2) {
     int m = s1.size();
     int n = s2.size();
@@ -133,8 +141,7 @@ std::string lcsubstrBloques(const std::vector<std::string>& bloques1,
     return mejorCoincidencia;
 }
 
-// ======= Longest Common Subsequence =======
-
+// Longest Common Subsequence
 std::string lcsubseq(const std::string& s1, const std::string& s2) {
     int m = s1.size();
     int n = s2.size();
@@ -185,6 +192,61 @@ std::string lcsubseqBloques(const std::vector<std::string>& bloques1,
     return mejorCoincidencia;
 }   
 
+// Levenshtein Distance
+int levenshtein(const std::string& s1, const std::string& s2) {
+    int n = s1.size();
+    int m = s2.size();
+
+    std::vector<int> prev(m + 1), curr(m + 1);
+
+    for (int j = 0; j <= m; j++) prev[j] = j;
+
+    for (int i = 1; i <= n; i++) {
+        curr[0] = i;
+        for (int j = 1; j <= m; j++) {
+            int costo = (s1[i - 1] == s2[j - 1]) ? 0 : 1;
+            curr[j] = std::min({
+                prev[j] + 1,        
+                curr[j - 1] + 1,    
+                prev[j - 1] + costo 
+            });
+        }
+        std::swap(prev, curr);
+    }
+
+    return prev[m];
+}
+
+std::pair<double, int> levenshteinBloques(const std::vector<std::string>& bloques1,
+                                          const std::vector<std::string>& bloques2) {
+    double similitudTotal = 0.0;
+    long long distanciaTotal = 0;
+    int totalComparaciones = 0;
+    int solapamiento = 10000;
+
+    for (size_t i = 0; i < bloques1.size(); i++) {
+        std::string bloqueExt1 = obtenerBloqueExtendido(bloques1, i, solapamiento);
+        for (size_t j = 0; j < bloques2.size(); j++) {
+            std::string bloqueExt2 = obtenerBloqueExtendido(bloques2, j, solapamiento);
+
+            int distancia = levenshtein(bloqueExt1, bloqueExt2);
+            int maxLen = std::max(bloqueExt1.size(), bloqueExt2.size());
+
+            if (maxLen > 0) {
+                double sim = (1.0 - (double)distancia / maxLen) * 100.0;
+                similitudTotal += sim;
+                distanciaTotal += distancia;
+                totalComparaciones++;
+            }
+        }
+    }
+
+    double promedioSimilitud = (totalComparaciones > 0) ? similitudTotal / totalComparaciones : 0.0;
+    int promedioDistancia = (totalComparaciones > 0) ? distanciaTotal / totalComparaciones : 0;
+
+    return std::pair<double, int>(promedioSimilitud, promedioDistancia);
+}
+
 
 int main() {
     std::string Farewell = "FarewellLove.txt"; 
@@ -203,7 +265,7 @@ int main() {
     for (size_t i = 0; i < bloques2.size(); i++) {
         sizeDesire += bloques2[i].size();
     }
-
+    
     auto start = std::chrono::high_resolution_clock::now();
     std::string resultado = lcsubstrBloques(bloques1, bloques2);
     auto end = std::chrono::high_resolution_clock::now();
@@ -219,11 +281,20 @@ int main() {
     end = std::chrono::high_resolution_clock::now();
     elapsed = end - start;
 
-
     std::cout << "\nLCSubseq encontrada:\n" << resultadoLCS.substr(0, 100) << "..." << std::endl;
     std::cout << "Longitud: " << resultadoLCS.size() << std::endl;
     std::cout << "Porcentaje de similitud: " << (static_cast<double>(resultadoLCS.size()) / std::min(sizeFarewell, sizeDesire) * 100) << "%" << std::endl;
     std::cout << "Tiempo de ejecución: " << elapsed.count() << " segundos" << std::endl;
+
+    auto start = std::chrono::high_resolution_clock::now();
+    auto [porcentaje, distancia] = levenshteinBloques(bloques1, bloques2);
+    auto end = std::chrono::high_resolution_clock::now();
+    std::chrono::duration<double> elapsed = end - start;
+
+    std::cout << "\nDistancia de Levenshtein: " << distancia << std::endl;
+    std::cout << "Porcentaje de similitud: " << porcentaje << "%" << std::endl;
+    std::cout << "Tiempo de ejecución: " << elapsed.count() << " segundos" << std::endl;
+    
 
     return 0;
 }
