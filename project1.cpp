@@ -434,7 +434,7 @@ int main(int argc, char** argv) {
         std::cout << "Porcentaje de similitud: " << porcentaje << "%" << std::endl;
         std::cout << "Tiempo de ejecución: " << elapsed3.count() << " segundos" << std::endl;
     } else {
-        std::cerr << "[FAST] Saltando LCSubstr, LCS y Levenshtein...\n";
+        std::cerr << "FAST Saltando LCSubstr, LCS y Levenshtein...\n";
     }
 
     //Jaccard n-gramas sobre texto completo 
@@ -446,7 +446,7 @@ int main(int argc, char** argv) {
     auto end4 = std::chrono::high_resolution_clock::now();
     std::chrono::duration<double> elapsed4 = end4 - start4;
 
-    std::cout << "\nJaccard por " << K << "-gramas (palabras) [texto completo]" << std::endl;
+    std::cout << "\nJaccard por " << K << "-gramas (palabras) texto completo" << std::endl;
     std::cout << "Similitud global: " << (jr.mejor * 100.0) << "%\n";
     if (!jr.ejemploComun.empty()) {
         for (char& c : jr.ejemploComun) if (c == '\x1F') c = ' ';
@@ -454,6 +454,6 @@ int main(int argc, char** argv) {
     }
     std::cout << "Tiempo de ejecucion: " << elapsed4.count() << " segundos\n";
 
-    if (fast) std::cerr << "[FAST] Terminado.\n";
+    if (fast) std::cerr << "FAST Terminado.\n";
     return 0;
 }
